@@ -13,13 +13,13 @@ assert(song.paused&&el('sound').textContent==='Sound on')
 vm.runInContext('demo=Date.now()+10000',ctx)
 let t=now+10000
 tick(t);assert(!song.paused)
-for(let n=1;n<127;n++){tick(t+n*1000);assert(!song.paused)}
-song.onended();tick(t+127000);assert(song.paused)
+for(let n=1;n<149;n++){tick(t+n*1000);assert(!song.paused)}
+song.onended();tick(t+149000);assert(song.paused)
 tick(goal-1000);assert(song.paused)
 tick(goal);assert(!song.paused)
-for(let n=1;n<=126;n++){tick(goal+n*1000);assert(!song.paused)}
+for(let n=1;n<=148;n++){tick(goal+n*1000);assert(!song.paused)}
 assert.equal(plays,3)
-console.log('Passed: stop sample, preview through 126s, return to countdown, live zero and 126s uninterrupted')
+console.log('Passed: stop sample, preview through 148s, return to countdown, live zero and 148s uninterrupted')
 tick(goal-100);tick(goal);assert.equal(plays,3);assert(!song.paused)
 song.onended();tick(goal+150000);assert.equal(plays,3)
 console.log("No duplicate playback after repeated triggers or clock correction")
