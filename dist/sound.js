@@ -57,6 +57,7 @@ function stopMusic(){
  document.body.classList.remove('retry')
 }
 function playMusic(check){
+ if(mode===(check?'check':'full')&&!song.paused&&!song.ended)return
  stopMusic()
  const token=attempt
  mode=check?'check':'full';document.getElementById('stopSong').hidden=!check
@@ -77,7 +78,8 @@ song.onended=()=>{mode='';document.getElementById('stopSong').hidden=true;if(dem
 soundButton.onclick=async()=>{
  if(enabled){setSound(false);return}
  setSound(true)
- playMusic(!party)
+ if(party&&!demo)liveStarted=true
+ if(party||!demo)playMusic(!party)
  try{
   if(!ac){
    ac=new (window.AudioContext||window.webkitAudioContext)()

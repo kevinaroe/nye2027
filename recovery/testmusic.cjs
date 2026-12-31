@@ -8,7 +8,7 @@ const ctx={Date:class extends Date {static now(){return now}},document:{getEleme
 vm.createContext(ctx)
 vm.runInContext(js+'\n'+html.slice(html.indexOf('const $=id'),html.indexOf('const tiles='))+'function updatePair(){};'+html.slice(html.indexOf('let minute='),html.indexOf("$('watch').onclick"))+"setSound(true);tick()",ctx)
 function tick(t){now=t;ctx.tick()}
-vm.runInContext('playMusic(true)',ctx);el('stopSong').onclick()
+vm.runInContext('playMusic(true);playMusic(true)',ctx);song.currentTime=5;song.ontimeupdate?.();assert(!song.paused);assert.equal(plays,1);el('stopSong').onclick()
 assert(song.paused&&el('sound').textContent==='Sound on')
 vm.runInContext('demo=Date.now()+10000',ctx)
 let t=now+10000
@@ -20,3 +20,6 @@ tick(goal);assert(!song.paused)
 for(let n=1;n<=126;n++){tick(goal+n*1000);assert(!song.paused)}
 assert.equal(plays,3)
 console.log('Passed: stop sample, preview through 126s, return to countdown, live zero and 126s uninterrupted')
+tick(goal-100);tick(goal);assert.equal(plays,3);assert(!song.paused)
+song.onended();tick(goal+150000);assert.equal(plays,3)
+console.log("No duplicate playback after repeated triggers or clock correction")

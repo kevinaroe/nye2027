@@ -42,10 +42,11 @@ small,.label{color:#ffe1a9;text-shadow:0 1px 8px #03030c}
 .feed #restart{display:none}#sound[aria-pressed=true]{color:#ffe1a0;border-color:#ffe1a0}footer{flex-wrap:wrap}#stopSong[hidden]{display:none}body.retry footer{opacity:1!important}</style>
 <div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
 <main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section></main>
-<footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop sample</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
-<audio id="music" preload="auto" src="electric-brass-2.mp3"></audio><script src="sound.js?v=fulltake2"></script><script src="fireworks.js?v=full2"></script><script>
+<footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
+<audio id="music" preload="auto" src="electric-brass-2.mp3"></audio><script src="sound.js?v=once2027"></script><script src="fireworks.js?v=full2"></script><script>
 const $=id=>document.getElementById(id),body=document.body,goal=Date.UTC(2027,0,1,5),pad=x=>String(x).padStart(2,'0')
 if(location.search.includes("lite=1"))body.classList.add("lite")
+let liveStarted=false
 let state="",demo=0,delay=0,previous='',party=false,timer
 function clock(now,offset){let d=new Date(now-offset*3600000),h=d.getUTCHours();return (h%12||12)+':'+pad(d.getUTCMinutes())+(h<12?' AM':' PM')}
 const tiles=[]
@@ -69,7 +70,7 @@ let now=Date.now()
  clearTimeout(alarm)
  const target=demo||goal+delay
  alarm=setTimeout(tick,((target-now)%1000+1000)%1000+6)
- if(demo&&(now>=goal+delay-90000||now>demo+165000||(now>demo+65000&&mode!=='full'))){
+ if(demo&&(now>=goal+delay-90000||(now>demo+65000&&mode!=='full'))){
  demo=0;stopMusic();stopFX();moveBall()
 }
 let s=Math.max(0,Math.ceil(((demo||goal+delay)-now)/1000)),key=[s,demo,delay,Math.floor(now/1000)].join()
@@ -81,8 +82,11 @@ $('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=
 $('sync').textContent=delay?'Reset sync':'Sync at 60'
 $('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
 document.querySelector('h1').textContent=s?'Midnight in New York':'Happy New Year!'
-if(!s&&!party&&enabled)playMusic(false)
-if(s&&party)stopMusic()
+if(!s&&!party&&enabled&&(demo||!liveStarted)){
+ if(!demo)liveStarted=true
+ playMusic(false)
+}
+if(s&&party&&!liveStarted)stopMusic()
 party=!s;$('time').className=!s?'year':s<=10?'last':'counting'
 if(s>10)$('time').innerHTML='<canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas>'
 $('units').style.visibility=s<=10?'hidden':'visible'
