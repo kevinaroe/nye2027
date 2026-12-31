@@ -43,50 +43,91 @@ function shoot(wait,instant,level=1){
  if(!instant)sample(hiss,start,.14,1)
  sample(booms[Math.floor(Math.random()*booms.length)],start+(instant?0:.85),.76,.88+Math.random()*.22)
 }
+// Arm audio on a user gesture, but never audition the soundtrack.
+// Decode the complete MP3 once into the SAME AudioContext as the fireworks.
+// A single AudioBufferSourceNode then starts once per finale, without seeking,
+// streaming/range requests, or HTMLMediaElement playback competing with FX.
+const song=document.getElementById('music')
+const stopSong=document.getElementById('stopSong')
+let mode='',attempt=0,decodedMusic,musicLoad,musicVoice,musicStartedAt=0,musicStarts=0,musicEnds=0,lastAudioError=''
+function audioStatus(){
+ return {enabled,mode,starts:musicStarts,ends:musicEnds,position:musicVoice?Math.min(decodedMusic.duration,Math.max(0,ac.currentTime-musicStartedAt)):0,duration:decodedMusic?.duration||0,context:ac?.state||'not armed',error:lastAudioError}
+}
+function showAudioStatus(){
+ const node=document.getElementById('audioDebug')
+ if(node)node.textContent=JSON.stringify(audioStatus())
+}
+function stopMusic(){
+ attempt++;mode='';stopSong.hidden=true
+ const voice=musicVoice;musicVoice=null
+ if(voice){voice.onended=null;try{voice.stop()}catch{}try{voice.disconnect()}catch{}}
+ showAudioStatus()
+}
 function setSound(on){
  enabled=on;soundButton.textContent=on?'Sound on':'Enable sound'
  soundButton.setAttribute('aria-pressed',String(on))
  if(!on){stopFX();stopMusic()}
+ showAudioStatus()
 }
-const song=document.getElementById('music')
-let mode='',attempt=0
-function stopMusic(){
- attempt++;mode='';document.getElementById('stopSong').hidden=true
- song.pause()
- if(song.readyState)song.currentTime=0
- document.body.classList.remove('retry')
+function audioFailure(error){
+ lastAudioError=String(error?.message||error||'Audio unavailable')
+ setSound(false);soundButton.textContent='Retry sound'
+ document.body.classList.add('retry')
+ showAudioStatus()
 }
-function playMusic(check){
- if(mode===(check?'check':'full')&&!song.paused&&!song.ended)return
- stopMusic()
- const token=attempt
- mode=check?'check':'full';document.getElementById('stopSong').hidden=!check
- function failed(){
-  if(token!==attempt)return
-  setSound(false)
-  soundButton.textContent='Retry sound'
-  document.body.classList.add('retry')
+function prepareMusic(){
+ if(decodedMusic)return Promise.resolve(decodedMusic)
+ if(!musicLoad){
+  musicLoad=fetch(song.getAttribute('src'),{cache:'force-cache'}).then(response=>{
+   if(!response.ok)throw Error('Music download failed: '+response.status)
+   return response.arrayBuffer()
+  }).then(bytes=>new Promise((resolve,reject)=>ac.decodeAudioData(bytes,resolve,reject))).then(buffer=>{
+   decodedMusic=buffer;showAudioStatus();return buffer
+  }).catch(error=>{musicLoad=null;throw error})
  }
- try{
-  if(song.error)song.load()
-  const started=song.play()
-  if(started)started.catch(failed)
- }catch(e){failed()}
+ return musicLoad
 }
-document.getElementById('stopSong').onclick=()=>{stopMusic();stopFX()}
-song.onended=()=>{mode='';document.getElementById('stopSong').hidden=true;if(demo&&party)tick()}
+async function playMusic(){
+ // The cue is claimed synchronously, before any async preparation. Repeated
+ // ticks or visibility changes cannot start another source or reset its time.
+ if(!enabled||mode==='full')return
+ const token=++attempt;mode='full';stopSong.hidden=false;showAudioStatus()
+ try{
+  const buffer=await prepareMusic()
+  if(token!==attempt||!enabled||mode!=='full')return
+  if(ac.state!=='running')await ac.resume()
+  if(token!==attempt||!enabled||mode!=='full')return
+  const voice=ac.createBufferSource();voice.buffer=buffer
+  voice.connect(ac.destination)
+  musicVoice=voice;musicStartedAt=ac.currentTime
+  voice.onended=()=>{
+   if(musicVoice!==voice)return
+   musicVoice=null;mode='';musicEnds++;stopSong.hidden=true
+   voice.disconnect();showAudioStatus()
+   if(demo&&party)tick()
+  }
+  voice.start();musicStarts++;showAudioStatus()
+ }catch(error){if(token===attempt)audioFailure(error)}
+}
+stopSong.onclick=stopMusic
 soundButton.onclick=async()=>{
  if(enabled){setSound(false);return}
- setSound(true)
- if(party&&!demo)liveStarted=true
- if(party||!demo)playMusic(!party)
+ lastAudioError='';document.body.classList.remove('retry')
+ setSound(true);soundButton.textContent='Loading sound…'
  try{
   if(!ac){
    ac=new (window.AudioContext||window.webkitAudioContext)()
    bus=ac.createGain();bus.gain.value=.18;bus.connect(ac.destination)
    hiss=makeEffect(true);booms=[makeEffect(false),makeEffect(false),makeEffect(false)]
   }
-  await ac.resume()
-  if(enabled&&!party&&mode==='check')shoot(0,false,.8)
- }catch{if(enabled)soundButton.textContent='Music only'}
+  // resume() must be called synchronously inside the user gesture.
+  const resumed=ac.resume()
+  const prepared=prepareMusic()
+  await Promise.all([resumed,prepared])
+  if(!enabled)return
+  soundButton.textContent='Sound on';showAudioStatus()
+  // Enabling sound during an already-running countdown finale may claim it;
+  // the same cue guard is used by the timer. Enabling sound before zero is silent.
+  if(party)cueMusic()
+ }catch(error){if(enabled)audioFailure(error)}
 }

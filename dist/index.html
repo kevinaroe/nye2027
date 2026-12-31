@@ -43,10 +43,16 @@ small,.label{color:#ffe1a9;text-shadow:0 1px 8px #03030c}
 <div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
 <main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section></main>
 <footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
-<audio id="music" preload="auto" src="nye2027-final.mp3"></audio><script src="sound.js?v=once2027"></script><script src="fireworks.js?v=full2"></script><script>
+<audio id="music" preload="none" src="nye2027-final.mp3"></audio><script src="sound.js?v=single-buffer-2027"></script><script src="fireworks.js?v=full2"></script><script>
 const $=id=>document.getElementById(id),body=document.body,goal=Date.UTC(2027,0,1,5),pad=x=>String(x).padStart(2,'0')
 if(location.search.includes("lite=1"))body.classList.add("lite")
-let liveStarted=false
+let liveStarted=false,previewStarted=false
+function cueMusic(){
+ if(!enabled)return
+ if(demo){if(previewStarted)return;previewStarted=true}
+ else{if(liveStarted)return;liveStarted=true}
+ playMusic()
+}
 let state="",demo=0,delay=0,previous='',party=false,timer
 function clock(now,offset){let d=new Date(now-offset*3600000),h=d.getUTCHours();return (h%12||12)+':'+pad(d.getUTCMinutes())+(h<12?' AM':' PM')}
 const tiles=[]
@@ -71,7 +77,7 @@ let now=Date.now()
  const target=demo||goal+delay
  alarm=setTimeout(tick,((target-now)%1000+1000)%1000+6)
  if(demo&&(now>=goal+delay-90000||(now>demo+65000&&mode!=='full'))){
- demo=0;stopMusic();stopFX();moveBall()
+ demo=0;previewStarted=false;stopMusic();stopFX();moveBall()
 }
 let s=Math.max(0,Math.ceil(((demo||goal+delay)-now)/1000)),key=[s,demo,delay,Math.floor(now/1000)].join()
 if(key===previous)return;previous=key;if(s<=60&&!animating)moveBall()
@@ -82,11 +88,8 @@ $('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=
 $('sync').textContent=delay?'Reset sync':'Sync at 60'
 $('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
 document.querySelector('h1').textContent=s?'Midnight in New York':'Happy New Year!'
-if(!s&&!party&&enabled&&(demo||!liveStarted)){
- if(!demo)liveStarted=true
- playMusic(false)
-}
-if(s&&party&&!liveStarted)stopMusic()
+if(!s)cueMusic()
+
 party=!s;$('time').className=!s?'year':s<=10?'last':'counting'
 if(s>10)$('time').innerHTML='<canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas>'
 $('units').style.visibility=s<=10?'hidden':'visible'
@@ -98,7 +101,7 @@ else [Math.floor(s/3600),Math.floor(s/60)%60,s%60].forEach((v,i)=>{let node=$('t
 
 $('watch').onclick=()=>{let on=body.classList.toggle('feed');if(on)clearInterval(drawTimer);else startDrawing();$('watch').textContent=on?'Clock only':'▶　Watch Times Square';$('tv').innerHTML=on?'<iframe src="https://balldropshere.com/embed/balldropshere?only=live-video" title="Times Square webcast" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>':''}
 $('sync').onclick=()=>{let lag=Date.now()+60000-goal;if(delay)delay=0;else if(lag>=-1500&&lag<300000)delay=Math.max(0,lag);else alert('When the Times Square video shows 60 seconds remaining, press Sync at 60 to match the stream.');tick()}
-$('test').onclick=()=>{stopFX();stopMusic();demo=demo?0:Date.now()+10000;moveBall();tick()}
+$('test').onclick=()=>{stopFX();stopMusic();demo=demo?0:Date.now()+10000;previewStarted=false;moveBall();tick()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Use your browser’s full-screen control.')}};document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶　Full screen'}
 function wake(){body.classList.remove('idle');clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement.tagName==='BUTTON')document.activeElement.blur();body.classList.add('idle')},8000)}
 for(let e of ['pointermove','pointerdown','keydown'])document.addEventListener(e,wake);wake()
@@ -164,6 +167,11 @@ function frame(t){
  last=t;g.clearRect(0,0,w,h);finale(t,left)
 }
 for(let v=0;v<60;v++)makePair(v)
+if(location.search.includes('audioDebug=1')){
+ const debug=document.createElement('pre');debug.id='audioDebug'
+ debug.style.cssText='position:fixed;top:50px;left:12px;z-index:10000;background:#111;color:#fff;padding:8px;font:14px monospace;white-space:pre-wrap;max-width:90vw'
+ body.appendChild(debug);setInterval(showAudioStatus,250);showAudioStatus()
+}
 tick();document.addEventListener('visibilitychange',tick)
 </script>
 <script src="astro.js"></script><script src="stars.js"></script><script src="sky.js"></script></html>
