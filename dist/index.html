@@ -1,0 +1,165 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Midnight in New York • 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 95%,#763d55,#211d42 43%,#07091b 79%);color:#fff3d4;font-family:Arial,sans-serif;height:100vh;overflow:hidden;text-align:center}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;z-index:2}header{top:5%;font-size:clamp(11px,1.45vw,32px);font-variant-numeric:tabular-nums}small,.label{display:block;text-transform:uppercase;font:bold max(10px,1vw) Arial;letter-spacing:.24em;color:#edc58a;margin-bottom:.55em}header div:first-child{text-align:left}header div:last-child{text-align:right}
+main{position:absolute;inset:14% 0 23%;display:flex;align-items:center;justify-content:center}section{width:100%;text-shadow:0 3px 24px #07081b}h1{font:normal 6.3vw Georgia,serif;margin:.12em 0 .18em;letter-spacing:-.045em}#time{font:bold 13vw/.99 Arial;font-variant-numeric:tabular-nums;letter-spacing:-.055em;background:linear-gradient(#fffef3 18%,#ffdaa1 66%,#da9651);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 18px #ffb05922)}#time i{font:normal .73em Georgia;vertical-align:.15em;margin:0 .12em;color:#eeb97a}#units{width:54vw;margin:1vw auto 0;display:flex;justify-content:space-between}#units span{width:14vw}footer{bottom:4%;justify-content:center;gap:.75vw;transition:opacity .4s}button,a{font:600 clamp(12px,1.1vw,26px) Arial;color:inherit;background:#0b1027e8;border:1px solid #ffe1bb66;padding:.9em 1.35em;border-radius:3em;cursor:pointer;text-decoration:none}button:hover,a:hover,:focus-visible{outline:2px solid white}#watch{background:#ffda99;color:#201324}body.idle footer{opacity:0}body.idle footer:focus-within,body.idle footer:hover{opacity:1}
+#tv{display:none}body.feed main{inset:15% 4% 16%;gap:2vw}body.feed #tv{display:block;width:min(59vw,112vh);aspect-ratio:16/9;background:#06081a;border:1px solid #c89e69;border-radius:1vw;overflow:hidden;flex:none}iframe{border:none;width:100%;height:100%}.feed section{width:31vw}.feed h1{font-size:3.2vw}.feed #time{font-size:6vw}.feed #units{width:100%;font-size:.74vw}.feed #units span{width:8vw}#sync,#direct{display:none}.feed #sync,.feed #direct{display:block}#time.last{font-size:min(29vw,39vh)}#time.year{font-size:min(20vw,33vh)}.feed #time.year{font-size:12vw}.feed #time.last{font-size:16vw}#note{position:absolute;top:5%;width:100%;font-size:1em;color:#ffd69f;pointer-events:none}
+@media(max-aspect-ratio:1/1){footer{flex-wrap:wrap;gap:6px}body.feed main{flex-direction:column;inset:14% 0 25%}body.feed #tv{width:94vw}.feed section{width:100%}.feed h1,h1{font-size:8vw}.feed #time,#time{font-size:17vw}.feed #units,#units{width:72vw;font-size:2vw}.feed #units span,#units span{width:20vw}#note{top:12%;font-size:12px}}
+@media(min-aspect-ratio:1/1){
+body:not(.feed) h1{font-size:min(4.75vw,9vh)}
+body:not(.feed) #time:not(.last):not(.year){font-size:min(10vw,19vh)}
+body:not(.feed) #units{width:44vw}
+body:not(.feed) #time.year{font-size:min(17vw,29vh)}
+}
+@media(max-aspect-ratio:1/1){body:not(.feed) section{background:#080b26ba;padding:5vh 0}}
+header div{text-shadow:0 1px 6px black}header{left:3%;right:3%}
+body{background:radial-gradient(ellipse at 48% 92%,#ac5663,#402452 36%,#11183c 62%,#040719 90%)}
+body{background:#050918}
+#city{position:absolute;inset:0;background:url(manhattan.png) center center / 100% 100% no-repeat;transform:none}
+#city:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02061577,transparent 24%,transparent 79%,#030610a6),radial-gradient(ellipse 32% 31% at 50% 41%,#0106189c,transparent)}
+.feed #city:after{background:#02061391}
+@media(max-aspect-ratio:1/1){#city{background-size:cover;background-position:78% center}}
+@media(min-aspect-ratio:1/1){
+body:not(.feed) main{inset:7% 0 33%}
+body:not(.feed) h1{font-size:min(4.1vw,7.5vh);letter-spacing:-.035em;margin:.35em 0 .21em}
+body:not(.feed) #time:not(.last):not(.year){font-size:min(9.4vw,16vh);font-weight:500;letter-spacing:-.055em}
+body:not(.feed) #units{width:42vw;margin-top:1.2vw}
+}
+#time{background-image:linear-gradient(#fff 8%,#fff6e1 40%,#f5cf91 96%);filter:drop-shadow(0 3px 12px #010415cc)}
+header div{color:white;text-shadow:0 1px 10px black}
+small,.label{color:#ffe1a9;text-shadow:0 1px 8px #03030c}
+#stars{clip-path:polygon(0 0,100% 0,100% 60%,91% 58%,89% 36%,86% 34%,84% 16%,84% 2%,82.9% 2%,82.9% 18%,82% 21%,81% 35%,79% 38%,77.5% 56%,61% 54%,60.3% 51%,59.5% 55%,0 60%)}
+#mast,#holder{position:absolute;left:14.5%;top:0;pointer-events:none}
+#mast{height:100%;width:.42vw;transform:translateX(-50%);background:linear-gradient(90deg,#141b40,#a8b6ca,#283253)}
+#holder{width:min(21.4vw,36.8vh);height:min(21.4vw,36.8vh);overflow:hidden;border-radius:50%;background:#162149;box-shadow:0 0 4vw #629eff55;will-change:transform}
+#holder:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 32% 26%,#ffffffaa,transparent 24%),radial-gradient(circle at 41% 39%,transparent 29%,#020e2b44 48%,#00091f9a 66%),radial-gradient(circle closest-side,#0000 92%,#bbdeff77)}
+.feed #mast,.feed #holder{display:none}
+#holder{transform:translate3d(-50%,36vh,0) translateY(-50%)}
+#time{filter:none}
+#time.counting{background:none;color:#ffe7bc;line-height:1}
+#time .pair{position:static;display:inline-block;vertical-align:middle;width:1.06em;height:1em;contain:strict;transform:translateZ(0)}
+#time.counting i{vertical-align:middle;display:inline-block;line-height:1}
+.feed #restart{display:none}#sound[aria-pressed=true]{color:#ffe1a0;border-color:#ffe1a0}footer{flex-wrap:wrap}#stopSong[hidden]{display:none}body.retry footer{opacity:1!important}</style>
+<div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
+<main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section></main>
+<footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop sample</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
+<audio id="music" preload="auto" src="electric-brass-2.mp3"></audio><script src="sound.js?v=fulltake2"></script><script src="fireworks.js?v=full2"></script><script>
+const $=id=>document.getElementById(id),body=document.body,goal=Date.UTC(2027,0,1,5),pad=x=>String(x).padStart(2,'0')
+if(location.search.includes("lite=1"))body.classList.add("lite")
+let state="",demo=0,delay=0,previous='',party=false,timer
+function clock(now,offset){let d=new Date(now-offset*3600000),h=d.getUTCHours();return (h%12||12)+':'+pad(d.getUTCMinutes())+(h<12?' AM':' PM')}
+const tiles=[]
+function makePair(value){
+ if(tiles[value])return tiles[value]
+ const tile=document.createElement('canvas');tile.width=254;tile.height=240
+ const ctx=tile.getContext('2d'),gradient=ctx.createLinearGradient(0,20,0,215)
+ gradient.addColorStop(0,'#ffffff');gradient.addColorStop(.38,'#fff6e1');gradient.addColorStop(1,'#f5cf91')
+ ctx.fillStyle=gradient;ctx.font='500 234px Arial';ctx.textAlign='center'
+ ctx.fillText(pad(value),127,203,250)
+ return tiles[value]=tile
+}
+function updatePair(node,v){
+ if(node.dataset.value===String(v))return
+ const ctx=node.getContext('2d')
+ ctx.clearRect(0,0,254,240);ctx.drawImage(makePair(v),0,0);node.dataset.value=v;node.setAttribute('aria-label',pad(v))
+}
+let minute=-1,alarm
+function tick(){
+let now=Date.now()
+ clearTimeout(alarm)
+ const target=demo||goal+delay
+ alarm=setTimeout(tick,((target-now)%1000+1000)%1000+6)
+ if(demo&&(now>=goal+delay-90000||now>demo+165000||(now>demo+65000&&mode!=='full'))){
+ demo=0;stopMusic();stopFX();moveBall()
+}
+let s=Math.max(0,Math.ceil(((demo||goal+delay)-now)/1000)),key=[s,demo,delay,Math.floor(now/1000)].join()
+if(key===previous)return;previous=key;if(s<=60&&!animating)moveBall()
+if(minute!==Math.floor(now/60000)){minute=Math.floor(now/60000);$('mt').textContent=clock(now,7);$('et').textContent=clock(now,5)}
+if(state!==String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0)){state=String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0);
+$('note').textContent=demo?'FINALE PREVIEW':delay?'Video sync +'+Math.round(delay/1000)+'s':''
+$('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=goal+delay-90000
+$('sync').textContent=delay?'Reset sync':'Sync at 60'
+$('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
+document.querySelector('h1').textContent=s?'Midnight in New York':'Happy New Year!'
+if(!s&&!party&&enabled)playMusic(false)
+if(s&&party)stopMusic()
+party=!s;$('time').className=!s?'year':s<=10?'last':'counting'
+if(s>10)$('time').innerHTML='<canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas>'
+$('units').style.visibility=s<=10?'hidden':'visible'
+}
+$('test').hidden=now>=goal+delay-90000
+if(s<=10){if($('time').textContent!==String(s||2027))$('time').textContent=s||'2027'}
+else [Math.floor(s/3600),Math.floor(s/60)%60,s%60].forEach((v,i)=>{let node=$('time').children[2*i];updatePair(node,v)})
+}
+
+$('watch').onclick=()=>{let on=body.classList.toggle('feed');if(on)clearInterval(drawTimer);else startDrawing();$('watch').textContent=on?'Clock only':'▶　Watch Times Square';$('tv').innerHTML=on?'<iframe src="https://balldropshere.com/embed/balldropshere?only=live-video" title="Times Square webcast" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>':''}
+$('sync').onclick=()=>{let lag=Date.now()+60000-goal;if(delay)delay=0;else if(lag>=-1500&&lag<300000)delay=Math.max(0,lag);else alert('When the Times Square video shows 60 seconds remaining, press Sync at 60 to match the stream.');tick()}
+$('test').onclick=()=>{stopFX();stopMusic();demo=demo?0:Date.now()+10000;moveBall();tick()}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Use your browser’s full-screen control.')}};document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶　Full screen'}
+function wake(){body.classList.remove('idle');clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement.tagName==='BUTTON')document.activeElement.blur();body.classList.add('idle')},8000)}
+for(let e of ['pointermove','pointerdown','keydown'])document.addEventListener(e,wake);wake()
+async function stay(){try{await navigator.wakeLock.request('screen')}catch{}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)stay()});stay()
+const c=$('fx'),g=c.getContext('2d'),rand=Math.random
+let w,h,bursts=[],next=0
+function resize(){
+ w=c.width=Math.min(innerWidth*devicePixelRatio,2200)
+ h=c.height=Math.round(w*innerHeight/innerWidth)
+}
+onresize=resize;resize()
+function glow(x,y,r,color){
+ let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,color);l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(x-r,y-r,r*2,r*2)
+}
+
+const holder=$('holder')
+const roll=new Image(),spin=$('spin').getContext('2d',{alpha:false})
+let shown=-1,ready=false,lastDraw=-Infinity,drawTimer=0
+function drawBall(){
+ if(!ready||document.hidden||body.classList.contains('feed'))return
+ const now=performance.now(),k=Math.floor(now*.024)%64
+ if(shown!==k){
+  spin.drawImage(roll,(k%8)*256,(k>>3)*256,256,256,0,0,256,256)
+  shown=k;lastDraw=now
+ }
+}
+function startDrawing(){
+ clearInterval(drawTimer)
+ shown=-1
+ drawBall()
+ drawTimer=setInterval(drawBall,1000/24)
+}
+function monitor(){
+ if(ready&&!document.hidden&&!body.classList.contains('feed')&&performance.now()-lastDraw>600)startDrawing()
+}
+roll.onload=()=>{ready=true;startDrawing();$('spin').style.visibility='visible'}
+roll.onerror=()=>{if(!roll.retried){roll.retried=true;roll.src='rotation.jpg?retry=1'}}
+roll.src='rotation.jpg'
+$('restart').onclick=()=>{
+ startDrawing()
+ if(!ready)roll.src='rotation.jpg?reload='+Date.now()
+ $('restart').textContent='Ball restarted'
+ setTimeout(()=>{$('restart').textContent='Restart ball'},1800)
+}
+setInterval(monitor,350)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitor()})
+let wasLanded=false,animating=false,last=-100
+function moveBall(){
+ const left=((demo||goal+delay)-Date.now())/1000
+ const progress=Math.max(0,Math.min(1,1-left/(demo?10:60)))
+ holder.style.transform='translate3d(-50%,'+(36+progress*36)+'vh,0) translateY(-50%)'
+ if(left<=60&&left>=-66&&!animating){animating=true;requestAnimationFrame(frame)}
+}
+function frame(t){
+ const left=((demo||goal+delay)-Date.now())/1000
+ if(left>60||left< -66){
+ g.clearRect(0,0,w,h);bursts.length=0;started=false;stopFX();animating=false;moveBall();return
+ }
+ requestAnimationFrame(frame)
+ if(left>0){wasLanded=false;moveBall();return}
+ if(!wasLanded){moveBall();wasLanded=true}
+ if(t-last<32)return
+ last=t;g.clearRect(0,0,w,h);finale(t,left)
+}
+for(let v=0;v<60;v++)makePair(v)
+tick();document.addEventListener('visibilitychange',tick)
+</script>
+<script src="astro.js"></script><script src="stars.js"></script><script src="sky.js"></script></html>
