@@ -51,10 +51,30 @@ body.feed #units{width:min(100%,38vw);margin:1.1vh auto 0;font-size:clamp(9px,1v
 body.feed #units span{width:33.33%}
 body.feed #note{z-index:2}
 @media(max-aspect-ratio:1/1){body.feed main{inset:16% 2% 25% 28%;gap:2vh}body.feed #tv{width:100%}body.feed h1{font-size:5vw}body.feed #time{font-size:9.5vw}body.feed #units{width:100%}body.feed #time.last,body.feed #time.year{font-size:16vw}}
+#syncPanel[hidden]{display:none!important}
+#syncPanel{width:min(100%,600px);padding:.8em 1em;border:1px solid #ffe1bb66;border-radius:10px;background:#0b1027f5;color:#fff3d4;font:clamp(11px,1.3vw,17px) Arial;text-align:left}
+#syncPanel .syncRow{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;margin:.3em 0}
+#syncPanel input{font:600 1em Arial;color:#fff3d4;background:#050918;border:1px solid #ffe1bb66;border-radius:5px;padding:.5em;width:7em}
+#syncPanel button{font:600 .9em Arial;padding:.5em .7em;border-radius:6px}
+#syncApply{background:#ffda99;color:#201324}
+#syncStatus{font-size:.9em;color:#ffca93;margin-top:.35em;min-height:1em}
+#syncClock{font-weight:600}
+body.feed.syncOpen #tv{width:min(100%,57vh)}
+body.feed.syncOpen main{gap:.8vh;inset:12% 3% 17% 30%}
+body.feed.syncOpen h1{font-size:min(3.4vw,4.4vh)}
+body.feed.syncOpen #time{font-size:min(6.8vw,9vh)}
+body.feed.syncOpen #units{margin:.6vh auto 0}
+@media(max-aspect-ratio:1/1){body.feed.syncOpen main{inset:14% 2% 26% 28%}body.feed.syncOpen #tv{width:min(100%,57vh)}body.feed.syncOpen h1{font-size:4.7vw}body.feed.syncOpen #time{font-size:8vw}#syncPanel{padding:.5em}}
 </style>
 <div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
-<main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section></main>
-<footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
+<main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section>
+<div id=syncPanel hidden>
+ <div>Choose a time visible on the webcast, then press Sync when the video reaches it.</div>
+ <div class=syncRow><label for=syncTarget>Countdown</label><input id=syncTarget type=text inputmode=text placeholder="HH:MM:SS" autocomplete=off spellcheck=false><span id=syncClock></span></div>
+ <div class=syncRow><button id=syncApply>Sync when reached</button><button id=syncNext>Next minute</button><button id=syncLast>Final minute</button><button id=syncReset>Reset</button></div>
+ <div id=syncStatus role=status aria-live=polite></div>
+</div></main>
+<footer><button id=watch>▶　Watch Times Square</button><button id=sync aria-expanded=false>Sync webcast</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
 <audio id="music" preload="none" src="nye2027-final.mp3"></audio><script src="sound.js?v=single-buffer-2027"></script><script src="fireworks.js?v=full2"></script><script>
 const $=id=>document.getElementById(id),body=document.body,goal=Date.UTC(2027,0,1,5),pad=x=>String(x).padStart(2,'0')
 if(location.search.includes("lite=1"))body.classList.add("lite")
@@ -65,7 +85,7 @@ function cueMusic(){
  else{if(liveStarted)return;liveStarted=true}
  playMusic()
 }
-let state="",demo=0,delay=0,previous='',party=false,timer
+let state="",demo=0,delay=0,previous='',party=false,timer,syncCalibrated=false
 function clock(now,offset){let d=new Date(now-offset*3600000),h=d.getUTCHours();return (h%12||12)+':'+pad(d.getUTCMinutes())+(h<12?' AM':' PM')}
 const tiles=[]
 function makePair(value){
@@ -97,7 +117,7 @@ if(minute!==Math.floor(now/60000)){minute=Math.floor(now/60000);$('mt').textCont
 if(state!==String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0)){state=String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0);
 $('note').textContent=demo?'FINALE PREVIEW':delay?'Video sync +'+Math.round(delay/1000)+'s':''
 $('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=goal+delay-90000
-$('sync').textContent=delay?'Reset sync':'Sync at 60'
+updateSyncButton()
 $('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
 document.querySelector('h1').textContent=s?'Midnight in New York':'Happy New Year!'
 if(!s){setFeed(false);cueMusic()}
@@ -107,6 +127,7 @@ if(s>10)$('time').innerHTML='<canvas class=pair width=254 height=240></canvas><i
 $('units').style.visibility=s<=10?'hidden':'visible'
 }
 $('test').hidden=now>=goal+delay-90000
+$('sync').disabled=demo!==0||s===0
 if(s<=10){if($('time').textContent!==String(s||2027))$('time').textContent=s||'2027'}
 else [Math.floor(s/3600),Math.floor(s/60)%60,s%60].forEach((v,i)=>{let node=$('time').children[2*i];updatePair(node,v)})
 }
@@ -120,6 +141,7 @@ function setFeed(on){
  }else{
   // Remove the browsing context, not just its CSS, to stop the webcast audio.
   tv.replaceChildren()
+  closeSync()
  }
 }
 $('watch').onclick=()=>{
@@ -129,8 +151,57 @@ $('watch').onclick=()=>{
  }
  setFeed(!body.classList.contains('feed'))
 }
-$('sync').onclick=()=>{let lag=Date.now()+60000-goal;if(delay)delay=0;else if(lag>=-1500&&lag<300000)delay=Math.max(0,lag);else alert('When the Times Square video shows 60 seconds remaining, press Sync at 60 to match the stream.');tick()}
-$('test').onclick=()=>{stopFX();stopMusic();demo=demo?0:Date.now()+10000;previewStarted=false;moveBall();tick()}
+// Sync to any known webcast countdown, or the equivalent New York clock time.
+function parseSyncTime(value){
+ const parts=value.trim().split(':')
+ if(parts.length<2||parts.length>3||!parts.every(p=>/^\d{1,2}$/.test(p)))return null
+ const [hr,min,sec]=parts.length===3?parts.map(Number):[0,...parts.map(Number)]
+ if(min>59||sec>59||hr>23)return null
+ const total=hr*3600+min*60+sec
+ return total>0?total:null
+}
+function showSyncTarget(){
+ const seconds=parseSyncTime($('syncTarget').value)
+ if(seconds===null){$('syncClock').textContent='';return}
+ const at=new Date(goal-seconds*1000-5*3600000),h=at.getUTCHours()
+ $('syncClock').textContent='or '+(h%12||12)+':'+pad(at.getUTCMinutes())+':'+pad(at.getUTCSeconds())+(h<12?' AM':' PM')+' NY'
+}
+function presetSync(seconds){
+ seconds=Math.max(1,Math.floor(seconds))
+ $('syncTarget').value=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(pad).join(':')
+ $('syncStatus').textContent='';showSyncTarget()
+}
+function nextSyncMinute(){
+ const webcastNow=Date.now()-delay
+ const target=Math.min(goal-1000,Math.ceil((webcastNow+10000)/60000)*60000)
+ presetSync((goal-target)/1000)
+}
+function updateSyncButton(){
+ $('sync').textContent=syncCalibrated?'Sync +'+(delay/1000).toFixed(1)+'s':'Sync webcast'
+}
+function closeSync(){
+ $('syncPanel').hidden=true;body.classList.remove('syncOpen');$('sync').setAttribute('aria-expanded','false')
+}
+$('sync').onclick=()=>{
+ if(!$('syncPanel').hidden){closeSync();return}
+ if(demo||party)return
+ nextSyncMinute();$('syncReset').disabled=!syncCalibrated
+ $('syncPanel').hidden=false;body.classList.add('syncOpen');$('sync').setAttribute('aria-expanded','true')
+}
+$('syncTarget').oninput=()=>{$('syncStatus').textContent='';showSyncTarget()}
+$('syncNext').onclick=nextSyncMinute
+$('syncLast').onclick=()=>presetSync(60)
+$('syncReset').onclick=()=>{delay=0;syncCalibrated=false;closeSync();updateSyncButton();tick()}
+$('syncApply').onclick=()=>{
+ const now=Date.now(),target=parseSyncTime($('syncTarget').value)
+ if(target===null){$('syncStatus').textContent='Enter HH:MM:SS or MM:SS first.';return}
+ const lag=now+target*1000-goal
+ if(lag< -1500){$('syncStatus').textContent='Too early. Wait for that exact time on the webcast.';return}
+ if(lag>300000){$('syncStatus').textContent='Time is over five minutes behind; check the target.';return}
+ if(demo||party){closeSync();return}
+ delay=Math.max(0,lag);syncCalibrated=true;closeSync();updateSyncButton();moveBall();tick()
+}
+$('test').onclick=()=>{closeSync();stopFX();stopMusic();demo=demo?0:Date.now()+10000;previewStarted=false;moveBall();tick()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Use your browser’s full-screen control.')}};document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶　Full screen'}
 function wake(){body.classList.remove('idle');clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement.tagName==='BUTTON')document.activeElement.blur();body.classList.add('idle')},8000)}
 for(let e of ['pointermove','pointerdown','keydown'])document.addEventListener(e,wake);wake()
