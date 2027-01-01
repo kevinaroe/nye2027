@@ -33,13 +33,25 @@ small,.label{color:#ffe1a9;text-shadow:0 1px 8px #03030c}
 #mast{height:100%;width:.42vw;transform:translateX(-50%);background:linear-gradient(90deg,#141b40,#a8b6ca,#283253)}
 #holder{width:min(21.4vw,36.8vh);height:min(21.4vw,36.8vh);overflow:hidden;border-radius:50%;background:#162149;box-shadow:0 0 4vw #629eff55;will-change:transform}
 #holder:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 32% 26%,#ffffffaa,transparent 24%),radial-gradient(circle at 41% 39%,transparent 29%,#020e2b44 48%,#00091f9a 66%),radial-gradient(circle closest-side,#0000 92%,#bbdeff77)}
-.feed #mast,.feed #holder{display:none}
+.feed #mast,.feed #holder{display:block}
 #holder{transform:translate3d(-50%,36vh,0) translateY(-50%)}
 #time{filter:none}
 #time.counting{background:none;color:#ffe7bc;line-height:1}
 #time .pair{position:static;display:inline-block;vertical-align:middle;width:1.06em;height:1em;contain:strict;transform:translateZ(0)}
 #time.counting i{vertical-align:middle;display:inline-block;line-height:1}
-.feed #restart{display:none}#sound[aria-pressed=true]{color:#ffe1a0;border-color:#ffe1a0}footer{flex-wrap:wrap}#stopSong[hidden]{display:none}body.retry footer{opacity:1!important}</style>
+.feed #restart{display:none}#sound[aria-pressed=true]{color:#ffe1a0;border-color:#ffe1a0}footer{flex-wrap:wrap}#stopSong[hidden]{display:none}body.retry footer{opacity:1!important}
+/* Reserve the entire left-hand lane for the animated ball, including its drop. */
+body.feed main{inset:13% 3% 15% 30%;flex-direction:column;justify-content:center;gap:1.7vh}
+body.feed #tv{width:min(100%,76vh);height:auto;max-height:43vh;flex:none;border-radius:8px}
+body.feed section{width:100%;min-width:0}
+body.feed h1{font-size:min(4vw,5.5vh);margin:.13em 0 .18em}
+body.feed #time{font-size:min(8vw,11vh)}
+body.feed #time.last,body.feed #time.year{font-size:min(13vw,17vh)}
+body.feed #units{width:min(100%,38vw);margin:1.1vh auto 0;font-size:clamp(9px,1vw,16px)}
+body.feed #units span{width:33.33%}
+body.feed #note{z-index:2}
+@media(max-aspect-ratio:1/1){body.feed main{inset:16% 2% 25% 28%;gap:2vh}body.feed #tv{width:100%}body.feed h1{font-size:5vw}body.feed #time{font-size:9.5vw}body.feed #units{width:100%}body.feed #time.last,body.feed #time.year{font-size:16vw}}
+</style>
 <div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
 <main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section></main>
 <footer><button id=watch>▶　Watch Times Square</button><button id=sync>Sync at 60</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
@@ -88,7 +100,7 @@ $('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=
 $('sync').textContent=delay?'Reset sync':'Sync at 60'
 $('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
 document.querySelector('h1').textContent=s?'Midnight in New York':'Happy New Year!'
-if(!s)cueMusic()
+if(!s){setFeed(false);cueMusic()}
 
 party=!s;$('time').className=!s?'year':s<=10?'last':'counting'
 if(s>10)$('time').innerHTML='<canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas><i>:</i><canvas class=pair width=254 height=240></canvas>'
@@ -99,7 +111,24 @@ if(s<=10){if($('time').textContent!==String(s||2027))$('time').textContent=s||'2
 else [Math.floor(s/3600),Math.floor(s/60)%60,s%60].forEach((v,i)=>{let node=$('time').children[2*i];updatePair(node,v)})
 }
 
-$('watch').onclick=()=>{let on=body.classList.toggle('feed');if(on)clearInterval(drawTimer);else startDrawing();$('watch').textContent=on?'Clock only':'▶　Watch Times Square';$('tv').innerHTML=on?'<iframe src="https://balldropshere.com/embed/balldropshere?only=live-video" title="Times Square webcast" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>':''}
+function setFeed(on){
+ body.classList.toggle('feed',on)
+ $('watch').textContent=on?'Clock only':'▶　Watch Times Square'
+ const tv=$('tv')
+ if(on){
+  if(!tv.firstElementChild)tv.innerHTML='<iframe src="https://balldropshere.com/embed/balldropshere?only=live-video" title="Times Square webcast" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+ }else{
+  // Remove the browsing context, not just its CSS, to stop the webcast audio.
+  tv.replaceChildren()
+ }
+}
+$('watch').onclick=()=>{
+ if(!body.classList.contains('feed')&&party&&mode==='full'){
+  alert('Stop the finale music before reopening the live webcast.')
+  return
+ }
+ setFeed(!body.classList.contains('feed'))
+}
 $('sync').onclick=()=>{let lag=Date.now()+60000-goal;if(delay)delay=0;else if(lag>=-1500&&lag<300000)delay=Math.max(0,lag);else alert('When the Times Square video shows 60 seconds remaining, press Sync at 60 to match the stream.');tick()}
 $('test').onclick=()=>{stopFX();stopMusic();demo=demo?0:Date.now()+10000;previewStarted=false;moveBall();tick()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Use your browser’s full-screen control.')}};document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶　Full screen'}
@@ -121,7 +150,7 @@ const holder=$('holder')
 const roll=new Image(),spin=$('spin').getContext('2d',{alpha:false})
 let shown=-1,ready=false,lastDraw=-Infinity,drawTimer=0
 function drawBall(){
- if(!ready||document.hidden||body.classList.contains('feed'))return
+ if(!ready||document.hidden)return
  const now=performance.now(),k=Math.floor(now*.024)%64
  if(shown!==k){
   spin.drawImage(roll,(k%8)*256,(k>>3)*256,256,256,0,0,256,256)
@@ -135,7 +164,7 @@ function startDrawing(){
  drawTimer=setInterval(drawBall,1000/24)
 }
 function monitor(){
- if(ready&&!document.hidden&&!body.classList.contains('feed')&&performance.now()-lastDraw>600)startDrawing()
+ if(ready&&!document.hidden&&performance.now()-lastDraw>600)startDrawing()
 }
 roll.onload=()=>{ready=true;startDrawing();$('spin').style.visibility='visible'}
 roll.onerror=()=>{if(!roll.retried){roll.retried=true;roll.src='rotation.jpg?retry=1'}}
