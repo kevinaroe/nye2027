@@ -40,8 +40,8 @@ small,.label{color:#ffe1a9;text-shadow:0 1px 8px #03030c}
 #time .pair{position:static;display:inline-block;vertical-align:middle;width:1.06em;height:1em;contain:strict;transform:translateZ(0)}
 #time.counting i{vertical-align:middle;display:inline-block;line-height:1}
 .feed #restart{display:none}#sound[aria-pressed=true]{color:#ffe1a0;border-color:#ffe1a0}footer{flex-wrap:wrap}#stopSong[hidden]{display:none}body.retry footer{opacity:1!important}
-/* Reserve the entire left-hand lane for the animated ball, including its drop. */
-body.feed main{inset:13% 3% 15% 30%;flex-direction:column;justify-content:center;gap:1.7vh}
+/* Center the video and clock between the ball at left and the Empire State Building at right. */
+body.feed main{inset:13% 26% 15% 26%;flex-direction:column;justify-content:center;gap:1.7vh}
 body.feed #tv{width:min(100%,76vh);height:auto;max-height:43vh;flex:none;border-radius:8px}
 body.feed section{width:100%;min-width:0}
 body.feed h1{font-size:min(4vw,5.5vh);margin:.13em 0 .18em}
@@ -59,20 +59,23 @@ body.feed #note{z-index:2}
 #syncApply{background:#ffda99;color:#201324}
 #syncStatus{font-size:.9em;color:#ffca93;margin-top:.35em;min-height:1em}
 #syncClock{font-weight:600}
-body.feed.syncOpen #tv{width:min(100%,57vh)}
-body.feed.syncOpen main{gap:.8vh;inset:12% 3% 17% 30%}
+body.feed.syncOpen #tv{width:min(100%,50vh)}
+body.feed.syncOpen main{gap:.8vh;inset:12% 26% 17% 26%}
 body.feed.syncOpen h1{font-size:min(3.4vw,4.4vh)}
 body.feed.syncOpen #time{font-size:min(6.8vw,9vh)}
 body.feed.syncOpen #units{margin:.6vh auto 0}
 @media(max-aspect-ratio:1/1){body.feed.syncOpen main{inset:14% 2% 26% 28%}body.feed.syncOpen #tv{width:min(100%,57vh)}body.feed.syncOpen h1{font-size:4.7vw}body.feed.syncOpen #time{font-size:8vw}#syncPanel{padding:.5em}}
+#spin{position:absolute;display:block;left:0;top:0;width:800%;height:800%;max-width:none;visibility:hidden;will-change:transform;animation:ballSpin 2.6666667s steps(1,end) infinite;animation-play-state:paused}
+#spin.loaded{visibility:visible;animation-play-state:running}
+@keyframes ballSpin{0%{transform:translate3d(0%,0%,0)}1.5625%{transform:translate3d(-12.5%,0%,0)}3.125%{transform:translate3d(-25%,0%,0)}4.6875%{transform:translate3d(-37.5%,0%,0)}6.25%{transform:translate3d(-50%,0%,0)}7.8125%{transform:translate3d(-62.5%,0%,0)}9.375%{transform:translate3d(-75%,0%,0)}10.9375%{transform:translate3d(-87.5%,0%,0)}12.5%{transform:translate3d(0%,-12.5%,0)}14.0625%{transform:translate3d(-12.5%,-12.5%,0)}15.625%{transform:translate3d(-25%,-12.5%,0)}17.1875%{transform:translate3d(-37.5%,-12.5%,0)}18.75%{transform:translate3d(-50%,-12.5%,0)}20.3125%{transform:translate3d(-62.5%,-12.5%,0)}21.875%{transform:translate3d(-75%,-12.5%,0)}23.4375%{transform:translate3d(-87.5%,-12.5%,0)}25%{transform:translate3d(0%,-25%,0)}26.5625%{transform:translate3d(-12.5%,-25%,0)}28.125%{transform:translate3d(-25%,-25%,0)}29.6875%{transform:translate3d(-37.5%,-25%,0)}31.25%{transform:translate3d(-50%,-25%,0)}32.8125%{transform:translate3d(-62.5%,-25%,0)}34.375%{transform:translate3d(-75%,-25%,0)}35.9375%{transform:translate3d(-87.5%,-25%,0)}37.5%{transform:translate3d(0%,-37.5%,0)}39.0625%{transform:translate3d(-12.5%,-37.5%,0)}40.625%{transform:translate3d(-25%,-37.5%,0)}42.1875%{transform:translate3d(-37.5%,-37.5%,0)}43.75%{transform:translate3d(-50%,-37.5%,0)}45.3125%{transform:translate3d(-62.5%,-37.5%,0)}46.875%{transform:translate3d(-75%,-37.5%,0)}48.4375%{transform:translate3d(-87.5%,-37.5%,0)}50%{transform:translate3d(0%,-50%,0)}51.5625%{transform:translate3d(-12.5%,-50%,0)}53.125%{transform:translate3d(-25%,-50%,0)}54.6875%{transform:translate3d(-37.5%,-50%,0)}56.25%{transform:translate3d(-50%,-50%,0)}57.8125%{transform:translate3d(-62.5%,-50%,0)}59.375%{transform:translate3d(-75%,-50%,0)}60.9375%{transform:translate3d(-87.5%,-50%,0)}62.5%{transform:translate3d(0%,-62.5%,0)}64.0625%{transform:translate3d(-12.5%,-62.5%,0)}65.625%{transform:translate3d(-25%,-62.5%,0)}67.1875%{transform:translate3d(-37.5%,-62.5%,0)}68.75%{transform:translate3d(-50%,-62.5%,0)}70.3125%{transform:translate3d(-62.5%,-62.5%,0)}71.875%{transform:translate3d(-75%,-62.5%,0)}73.4375%{transform:translate3d(-87.5%,-62.5%,0)}75%{transform:translate3d(0%,-75%,0)}76.5625%{transform:translate3d(-12.5%,-75%,0)}78.125%{transform:translate3d(-25%,-75%,0)}79.6875%{transform:translate3d(-37.5%,-75%,0)}81.25%{transform:translate3d(-50%,-75%,0)}82.8125%{transform:translate3d(-62.5%,-75%,0)}84.375%{transform:translate3d(-75%,-75%,0)}85.9375%{transform:translate3d(-87.5%,-75%,0)}87.5%{transform:translate3d(0%,-87.5%,0)}89.0625%{transform:translate3d(-12.5%,-87.5%,0)}90.625%{transform:translate3d(-25%,-87.5%,0)}92.1875%{transform:translate3d(-37.5%,-87.5%,0)}93.75%{transform:translate3d(-50%,-87.5%,0)}95.3125%{transform:translate3d(-62.5%,-87.5%,0)}96.875%{transform:translate3d(-75%,-87.5%,0)}98.4375%{transform:translate3d(-87.5%,-87.5%,0)}100%{transform:translate3d(0,0,0)}}
 </style>
-<div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><canvas id=spin style="visibility:hidden" width=256 height=256></canvas></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
+<div id=city><canvas id=stars></canvas></div><div id=mast></div><div id=holder><img id=spin alt="" decoding=async></div><canvas id=fx></canvas><div id=note></div><header><div><small>Denver</small><b id=mt></b></div><div><small>New York</small><b id=et></b></div></header>
 <main><div id=tv></div><section><div class=label id=kicker></div><h1></h1><div id=time></div><div class=label id=units><span>Hours</span><span>Minutes</span><span>Seconds</span></div></section>
 <div id=syncPanel hidden>
- <div>Choose a time visible on the webcast, then press Sync when the video reaches it.</div>
+ <div>Wait until the <strong>video’s countdown</strong> reaches the target, then press Sync when reached.</div>
  <div class=syncRow><label for=syncTarget>Countdown</label><input id=syncTarget type=text inputmode=text placeholder="HH:MM:SS" autocomplete=off spellcheck=false><span id=syncClock></span></div>
  <div class=syncRow><button id=syncApply>Sync when reached</button><button id=syncNext>Next minute</button><button id=syncLast>Final minute</button><button id=syncReset>Reset</button></div>
- <div id=syncStatus role=status aria-live=polite></div>
+ <div class=syncRow><span>Adjust our countdown</span><button id=syncMinus10 title="Remove 10 seconds">−10s</button><button id=syncMinus1 title="Remove 1 second">−1s</button><button id=syncPlus1 title="Add 1 second">+1s</button><button id=syncPlus10 title="Add 10 seconds">+10s</button></div><div id=syncStatus role=status aria-live=polite></div>
 </div></main>
 <footer><button id=watch>▶　Watch Times Square</button><button id=sync aria-expanded=false>Sync webcast</button><a id=direct href="https://balldropshere.com/" target=_blank rel=noopener>Open webcast ↗</a><button id=sound aria-pressed=false>Enable sound</button><button id=stopSong hidden>Stop music</button><button id=test>Preview finale</button><button id=restart>Restart ball</button><button id=full>⛶　Full screen</button></footer>
 <audio id="music" preload="none" src="nye2027-final.mp3"></audio><script src="sound.js?v=single-buffer-2027"></script><script src="fireworks.js?v=full2"></script><script>
@@ -115,7 +118,7 @@ let s=Math.max(0,Math.ceil(((demo||goal+delay)-now)/1000)),key=[s,demo,delay,Mat
 if(key===previous)return;previous=key;if(s<=60&&!animating)moveBall()
 if(minute!==Math.floor(now/60000)){minute=Math.floor(now/60000);$('mt').textContent=clock(now,7);$('et').textContent=clock(now,5)}
 if(state!==String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0)){state=String(demo)+'/'+delay+'/'+(s>10?2:s>0?1:0);
-$('note').textContent=demo?'FINALE PREVIEW':delay?'Video sync +'+Math.round(delay/1000)+'s':''
+$('note').textContent=demo?'FINALE PREVIEW':''
 $('test').textContent=demo?'End preview':'Preview finale';$('test').hidden=now>=goal+delay-90000
 updateSyncButton()
 $('kicker').textContent=s?'✦　New Year’s Eve　·　2027　✦':'✦　Times Square　✦'
@@ -177,8 +180,17 @@ function nextSyncMinute(){
  presetSync((goal-target)/1000)
 }
 function updateSyncButton(){
- $('sync').textContent=syncCalibrated?'Sync +'+(delay/1000).toFixed(1)+'s':'Sync webcast'
+ $('sync').textContent=syncCalibrated?'Resync webcast':'Sync webcast'
 }
+function nudgeSync(seconds){
+ if(demo||party)return
+ delay=Math.max(0,Math.min(300000,delay+seconds*1000));syncCalibrated=true
+ $('syncReset').disabled=false;$('syncStatus').textContent='Countdown adjusted. Compare it with the video.';updateSyncButton();moveBall();tick()
+}
+$('syncMinus10').onclick=()=>nudgeSync(-10)
+$('syncMinus1').onclick=()=>nudgeSync(-1)
+$('syncPlus1').onclick=()=>nudgeSync(1)
+$('syncPlus10').onclick=()=>nudgeSync(10)
 function closeSync(){
  $('syncPanel').hidden=true;body.classList.remove('syncOpen');$('sync').setAttribute('aria-expanded','false')
 }
@@ -218,36 +230,16 @@ function glow(x,y,r,color){
 }
 
 const holder=$('holder')
-const roll=new Image(),spin=$('spin').getContext('2d',{alpha:false})
-let shown=-1,ready=false,lastDraw=-Infinity,drawTimer=0
-function drawBall(){
- if(!ready||document.hidden)return
- const now=performance.now(),k=Math.floor(now*.024)%64
- if(shown!==k){
-  spin.drawImage(roll,(k%8)*256,(k>>3)*256,256,256,0,0,256,256)
-  shown=k;lastDraw=now
- }
-}
-function startDrawing(){
- clearInterval(drawTimer)
- shown=-1
- drawBall()
- drawTimer=setInterval(drawBall,1000/24)
-}
-function monitor(){
- if(ready&&!document.hidden&&performance.now()-lastDraw>600)startDrawing()
-}
-roll.onload=()=>{ready=true;startDrawing();$('spin').style.visibility='visible'}
-roll.onerror=()=>{if(!roll.retried){roll.retried=true;roll.src='rotation.jpg?retry=1'}}
-roll.src='rotation.jpg'
+const spin=$('spin')
+spin.onload=()=>spin.classList.add('loaded')
+spin.onerror=()=>{if(!spin.retried){spin.retried=true;spin.src='rotation.jpg?retry=1'}}
+spin.src='rotation.jpg'
 $('restart').onclick=()=>{
- startDrawing()
- if(!ready)roll.src='rotation.jpg?reload='+Date.now()
+ if(!spin.naturalWidth){spin.src='rotation.jpg?reload='+Date.now()}
+ else{spin.style.animation='none';void spin.offsetWidth;spin.style.animation='';spin.classList.add('loaded')}
  $('restart').textContent='Ball restarted'
  setTimeout(()=>{$('restart').textContent='Restart ball'},1800)
 }
-setInterval(monitor,350)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitor()})
 let wasLanded=false,animating=false,last=-100
 function moveBall(){
  const left=((demo||goal+delay)-Date.now())/1000
